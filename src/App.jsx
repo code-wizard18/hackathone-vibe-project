@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import ToastContainer from './components/ToastContainer';
 import OverviewDashboard from './components/views/OverviewDashboard';
+import AICopilotDrawer from './AICopilotDrawer';
 import DepletionPredictor from './components/views/DepletionPredictor';
 import CampBarter from './components/views/CampBarter';
 import PriorityTokenSystem from './components/views/PriorityTokenSystem';
@@ -83,7 +84,7 @@ function DashboardContent() {
           </footer>
         </main>
       </div>
-
+<AICopilotDrawer />
       <ToastContainer />
     </div>
   );
