@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Bot, X, Zap, FileText, Sliders, CheckCircle2, Copy, Check, ArrowRight } from 'lucide-react';
-import { useDisaster } from '../context/DisasterContext';
+import { useDisaster } from './context/DisasterContext';
 
 export default function AICopilotDrawer() {
   const {
