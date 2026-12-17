@@ -27,6 +27,29 @@ export function DisasterProvider({ children }) {
   const [volunteers, setVolunteers] = useState(INITIAL_VOLUNTEERS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [routes, setRoutes] = useState(INITIAL_ROUTES);
+ 
+  // Synchronous guards stop a fast double-click from applying inventory changes twice
+  // before React has committed the updated transfer status.
+  const dispatchingTransfers = useRef(new Set());
+  const receivingTransfers = useRef(new Set());
+
+  // Layout Planner State
+  const [plannerState, setPlannerState] = useState({
+    campId: 'camp-beta',
+    terrain: 'slope',
+    floodRisk: 'high',
+    areaSqMeters: 28000,
+    roadAccess: 'gravel',
+    approvedByOfficer: false,
+    officerSignOffName: '',
+    approvedAt: null,
+    hazardsFlagged: [
+      { id: 'h1', severity: 'HIGH', message: 'Latrines must remain at least 45m downhill and downwind from river potable extraction tap.' },
+      { id: 'h2', severity: 'CRITICAL', message: 'High flood risk zone: Family tents must be elevated on gravel berms above 35m contour.' },
+      { id: 'h3', severity: 'MODERATE', message: 'Single gravel access corridor: Logistics depot must be positioned at northern perimeter to prevent congestion.' }
+    ]
+  });
+
   const STORAGE_KEY = 'displace_os_saved_v1';
   const hydrated = useRef(false);
 
@@ -70,27 +93,6 @@ export function DisasterProvider({ children }) {
       // ignore storage quota errors
     }
   }, [camps, transfers, tokens, citizenRequests, silentIncidents, volunteers, tasks, plannerState]);
-  // Synchronous guards stop a fast double-click from applying inventory changes twice
-  // before React has committed the updated transfer status.
-  const dispatchingTransfers = useRef(new Set());
-  const receivingTransfers = useRef(new Set());
-
-  // Layout Planner State
-  const [plannerState, setPlannerState] = useState({
-    campId: 'camp-beta',
-    terrain: 'slope',
-    floodRisk: 'high',
-    areaSqMeters: 28000,
-    roadAccess: 'gravel',
-    approvedByOfficer: false,
-    officerSignOffName: '',
-    approvedAt: null,
-    hazardsFlagged: [
-      { id: 'h1', severity: 'HIGH', message: 'Latrines must remain at least 45m downhill and downwind from river potable extraction tap.' },
-      { id: 'h2', severity: 'CRITICAL', message: 'High flood risk zone: Family tents must be elevated on gravel berms above 35m contour.' },
-      { id: 'h3', severity: 'MODERATE', message: 'Single gravel access corridor: Logistics depot must be positioned at northern perimeter to prevent congestion.' }
-    ]
-  });
 
   // Toast System
   const [toasts, setToasts] = useState([
