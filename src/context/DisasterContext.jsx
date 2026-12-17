@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useState, useMemo, useRef, useEffect } from 'react';
 import {
   INITIAL_CAMPS,
   INITIAL_TRANSFERS,
@@ -27,6 +27,49 @@ export function DisasterProvider({ children }) {
   const [volunteers, setVolunteers] = useState(INITIAL_VOLUNTEERS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [routes, setRoutes] = useState(INITIAL_ROUTES);
+  const STORAGE_KEY = 'displace_os_saved_v1';
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data.camps) setCamps(data.camps);
+        if (data.transfers) setTransfers(data.transfers);
+        if (data.tokens) setTokens(data.tokens);
+        if (data.citizenRequests) setCitizenRequests(data.citizenRequests);
+        if (data.silentIncidents) setSilentIncidents(data.silentIncidents);
+        if (data.volunteers) setVolunteers(data.volunteers);
+        if (data.tasks) setTasks(data.tasks);
+        if (data.plannerState) setPlannerState(data.plannerState);
+      }
+    } catch {
+      // ignore corrupted browser storage
+    }
+    hydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          camps,
+          transfers,
+          tokens,
+          citizenRequests,
+          silentIncidents,
+          volunteers,
+          tasks,
+          plannerState
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [camps, transfers, tokens, citizenRequests, silentIncidents, volunteers, tasks, plannerState]);
   // Synchronous guards stop a fast double-click from applying inventory changes twice
   // before React has committed the updated transfer status.
   const dispatchingTransfers = useRef(new Set());
